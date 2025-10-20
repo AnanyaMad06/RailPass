@@ -10,8 +10,8 @@ app.use(cors());
 // ------------------ MYSQL CONNECTION ------------------
 const db = mysql.createConnection({
   host: "localhost",
-  user: "", \\Your username here
-  password: "", \\Your password here
+  user: "", //Your username here
+  password: "", //Your password here
   database: "Railpass"
 });
 
