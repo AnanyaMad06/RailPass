@@ -8,19 +8,24 @@ app.use(express.json());
 app.use(cors());
 
 // ------------------ MYSQL CONNECTION ------------------
+
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "Mahesh@2006",
-  database: "Railpass"
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT || 4000),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  ssl: {
+    minVersion: "TLSv1.2"
+  }
 });
 
 db.connect(err => {
   if (err) {
-    console.error("❌ MySQL Connection Failed:", err);
-    return;
+    console.error("❌ MySQL Connection Failed:", err.message);
+    process.exit(1);
   }
-  console.log("✅ MySQL Connected...");
+  console.log("✅ Cloud MySQL Connected!");
 });
 
 // ------------------ REGISTER ------------------
@@ -57,13 +62,16 @@ app.post("/register", async (req, res) => {
 app.post("/login", (req, res) => {
   const { username, password, role } = req.body;
 
-  if (role === "admin") {
-    if (username === "admin@vcet" && password === "admin@vcet123") {
-      return res.json({ message: "Admin login successful!" });
-    } else {
-      return res.status(400).json({ error: "Invalid admin credentials" });
-    }
+ if (role === "admin") {
+  if (
+    username === process.env.ADMIN_USERNAME &&
+    password === process.env.ADMIN_PASSWORD
+  ) {
+    return res.json({ message: "Admin login successful!" });
   }
+
+  return res.status(401).json({ error: "Invalid admin credentials" });
+}
 
   db.query("SELECT * FROM Users WHERE username = ?", [username], async (err, result) => {
     if (err) return res.status(500).json({ error: "Database error" });
@@ -166,6 +174,8 @@ app.put("/application/:id", (req, res) => {
 });
 
 // ------------------ SERVER ------------------
-app.listen(5000, () => {
-  console.log("🚀 Server running on http://localhost:5000");
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
 });
