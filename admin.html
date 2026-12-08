@@ -50,7 +50,7 @@
     // Fetch all applications from server
     async function loadApplications() {
       try {
-        const res = await fetch("http://localhost:5000/applications");
+        const res = await fetch("https://railpass-1oph.onrender.com");
         const data = await res.json();
 
         const tbody = document.querySelector("#appTable tbody");
@@ -83,21 +83,31 @@
     }
 
     // Update status of an application
-    async function updateStatus(id, newStatus) {
-      try {
-        const res = await fetch(`http://localhost:5000/application/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: newStatus })
-        });
+    
+async function updateStatus(id, newStatus) {
+  try {
+    const res = await fetch(`https://railpass-1oph.onrender.com/application/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    });
 
-        const data = await res.json();
-        alert(data.message || data.error);
-        loadApplications(); // refresh table
-      } catch (err) {
-        console.error("Error updating status:", err);
-      }
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || "Failed to update status");
+      return;
     }
+
+    alert(data.message);
+    location.reload();
+
+  } catch (error) {
+    console.error("Update Status Error:", error);
+    alert("Unable to connect to server");
+  }
+}
+
 
     loadApplications();
   </script>
